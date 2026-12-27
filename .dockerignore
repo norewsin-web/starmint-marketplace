@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!server.mjs
+!package.json
+!lib/
+!lib/*.mjs
+!public/
+!public/*
+!licenses/
+!licenses/*
+!LICENSE

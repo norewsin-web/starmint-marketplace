@@ -1,0 +1,58 @@
+# StarMint
+
+[Visit StarMint](https://sc-starmint.ai/) · [简体中文](README.zh-CN.md) · [Self-hosting guide](DEPLOY.md)
+
+StarMint is an open-source marketplace for AI projects and talent worldwide. Companies, teams and individuals can **post projects for free**, invite people and compare proposals. Developers, creators, students and studios can showcase their skills and portfolios, quote a price and delivery time, and submit work for review.
+
+![StarMint’s English project directory with example briefs and budgets](public/preview.jpg)
+
+- **Find work** across AI agents, media production, web and app development, automation, customer support, model deployment, analytics, e-commerce and training. Use a project template or write your own brief.
+- **Find talent** by background, skills, AI specialties, working languages and availability. Choose whether to list your own profile publicly.
+- **Workspace** tracks projects, proposals, invitations, deliveries and revisions. One account can switch between **Client** and **AI talent**.
+
+Each project uses **USD, CNY, EUR, JPY, GBP or KRW**. Enter budgets and quotes in whole units of the project's currency. Switching languages leaves the currency unchanged. StarMint does not convert amounts, charge users, process payments or hold funds in escrow.
+
+## Run locally
+
+Use Node.js 24 or newer with npm. StarMint uses built-in HTTP and SQLite modules and native browser ES modules. There are no dependencies to install or assets to build.
+
+```sh
+git clone https://github.com/norewsin-web/starmint-marketplace.git
+cd starmint-marketplace
+npm test
+npm start
+```
+
+Open [StarMint locally](http://127.0.0.1:3000/). The server creates `data/starmint.sqlite` on first launch. Tests use temporary databases and separate loopback ports.
+
+Switch languages from the menu or add `?lang=zh-CN` for [Simplified Chinese](http://127.0.0.1:3000/?lang=zh-CN). Supported codes are `en` (default), `zh-CN`, `ja` and `ko`. User submissions stay in their original language.
+
+## Record a local walkthrough
+
+Nine briefs and six profiles marked **Example** are read-only illustrations. They represent no real accounts or transactions. Hide them by clearing **Include examples** in **Filters**.
+
+1. Open the local site in a normal window and a private window. Register two accounts with different test emails and unique passwords. Choose **Hire talent** in one and **Offer my skills** in the other. Start recording after sign-in.
+2. As the client, open an example brief and choose **Use this template**. Customize the goals, acceptance criteria, currency and budget. Set a deadline of tomorrow or later (UTC+8) and publish.
+3. As the talent, choose **Showcase your skills**. Add skills, specialties, working languages and an optional portfolio link. Enable public listing and availability, then save.
+4. As the client, open **Find talent** and invite the new profile to the project.
+5. As the talent, open **Workspace** → **Invitations** and send a proposal. To compare bids, submit another from a third account in a separate browser profile.
+6. As the client, choose a proposal. From the selected account, submit an HTTPS link and notes. Use a placeholder like `https://example.org/draft` for recording.
+7. Request changes as the client, resubmit from the selected account, then choose **Accept and complete** as the client.
+
+Refresh when switching windows. Project ownership and selection determine permissions even if you switch roles.
+
+## Privacy and limits
+
+- Project details and published profiles are public. Account emails stay private. Bookmarks and language preferences stay in the browser.
+- Owners see all proposals. Bidders see only their own. Only the owner and selected bidder can view submissions and feedback in the app. Configure external file permissions separately.
+- Each account can bid once per project and cannot bid on its own projects. Selection closes bidding. Selection and final acceptance are irreversible.
+- StarMint uses salted scrypt hashes, HTTP-only session cookies, same-origin JSON writes and per-IP rate limits. It lacks email verification, password recovery and identity checks.
+- Use HTTPS for public deployments. Never commit databases, SQLite sidecar files, backups, credentials or secrets. See [Deployment](DEPLOY.md).
+
+## License and credits
+
+The original application code uses the [MIT License](LICENSE).
+
+- Tabler Icons 3.62 supplies the sparkle brand mark and interface icons under the [MIT License](licenses/Tabler-Icons.txt).
+- The Plus Jakarta Sans Latin variable font uses the [SIL Open Font License 1.1](licenses/Plus-Jakarta-Sans.txt).
+- The hero illustration is AI-generated artwork.

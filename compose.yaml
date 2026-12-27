@@ -1,0 +1,23 @@
+services:
+  marketplace:
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:${BIND_PORT:-3000}:3000"
+    environment:
+      APP_ORIGIN: "${APP_ORIGIN:-http://127.0.0.1:3000}"
+      TRUST_PROXY: "${TRUST_PROXY:-0}"
+    volumes:
+      - marketplace-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 100
+    mem_limit: 640m
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  marketplace-data:
