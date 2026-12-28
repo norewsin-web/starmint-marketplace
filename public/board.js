@@ -1,3 +1,4 @@
+import { mountGlass } from './glass.js'
 import {
   $,
   esc,
@@ -62,6 +63,7 @@ const initial = () => ({
 })
 const preferences = { projects: initial(), talents: initial() }
 let f, talent, list, page
+let cards = read('view') === 'cards'
 const favorites = new Set((read('saved') || '').split(',').filter(Boolean))
 const savedKey = (item) => page + '-' + item.id
 const categories = () =>
@@ -92,16 +94,23 @@ export function board(view, rows) {
   chooseSource()
   const results = filtered()
   return `<section class="overview"><div class="wrap overview-inner">
-    <div class="planet"><canvas aria-hidden="true"></canvas><button type="button" class="motion-toggle" aria-label="${t('pauseMotion')}"></button></div>
-    <div class="headline"><h1>${t(talent ? 'talentBoard' : 'projectBoard')}</h1>
+    <div class="planet"><canvas aria-hidden="true"></canvas><button type="button" class="motion-toggle" aria-label="${t('pauseMotion')}"></button>
+      <div class="float code-sat" data-glass aria-hidden="true">${icon('code', 34)}</div>
+      <div class="float star-sat" data-glass aria-hidden="true">${icon('sparkles', 37)}</div>
+    </div>
+    <div class="headline"><h1>${t(talent ? 'talentBoard' : 'projectBoard').replace('AI', '<span>AI</span>')}</h1>
       <label class="source">
         ${select('source', { market: t('market'), examples: t('examples') }, samples ? 'examples' : 'market', `aria-label="${t('source')}"`)}
         <span>${t(samples ? 'examples' : 'market')}</span>${icon('chevron-down', 14)}
       </label>
     </div>
-    <div class="metrics" aria-live="polite" aria-atomic="true">${summary(results)}</div>
+    <div class="intro"><span>${t(talent ? 'talentIntro' : 'projectIntro')}</span>
+      ${link('profile', t('show') + icon('arrow-up-right', 16), 'profile-cta text-link')}</div>
+    <div class="metrics" data-glass aria-live="polite" aria-atomic="true">${summary(results)}</div>
   </div></section>
   <section class="wrap board">
+    <aside class="rail"><h2>${t('browseBy')}</h2><div class="directions">${rail()}</div></aside>
+    <div class="results-panel">
     <div class="board-tools">
       <form class="search" data-form="search" role="search">
         ${icon('search', 20)}<input name="q" type="search" maxlength="120" aria-label="${t('search')}" value="${esc(f.q)}" placeholder="${t(talent ? 'talentQuery' : 'query')}">
@@ -109,13 +118,23 @@ export function board(view, rows) {
       </form>
       <div id="toolbar">${toolbar()}</div>
     </div>
-    <div id="results">${directory(results)}</div>
+    <div id="results">${directory(results)}</div></div>
   </section>`
 }
 
 function stat(key, value, unit = '', prefix = '', help = '') {
   const quantity = value == null ? '–' : Number(value).toLocaleString('en-US')
+  const glyph = {
+    peopleTotal: 'users',
+    activeTalent: 'circle-check',
+    skillTotal: 'stack-2',
+    spoken: 'language',
+    projectTotal: 'briefcase-2',
+    medBudget: 'wallet',
+    medDays: 'clock-hour-4',
+  }[key]
   return `<div class="metric">
+    <span class="stat-icon">${icon(glyph, 22)}</span>
     <div class="figure ${quantity.length > 7 ? 'long-number' : ''}" role="img" aria-label="${prefix}${quantity} ${unit}">
       <span aria-hidden="true">${prefix}<b data-count="${value ?? ''}" data-target="${quantity}">${quantity}</b></span>
       ${unit ? `<span class="unit">${unit}</span>` : ''}
@@ -188,11 +207,13 @@ function switchFilter(event) {
   if (name === 'boardIdentity') updateBoard({ identity: value })
 }
 export function mountBoard() {
+  const cleanup = mountGlass($('main'))
   const unmount = mountGlobe($('.planet canvas'))
   document.addEventListener('keydown', shortcut)
   document.addEventListener('change', switchFilter)
   animateStats()
   return () => {
+    cleanup()
     unmount()
     cancelAnimationFrame(timer)
     document.removeEventListener('keydown', shortcut)
@@ -210,12 +231,12 @@ function toolbar() {
       }
     : { '': t('filterMoney'), ...currencies }
   const value = talent ? f.identity : f.currency
-  return `<button type="button" class="tool by-category" data-act="more" aria-pressed="${!!f.category}"><span>${f.category ? dir(f.category) : t('specialties')}</span>${icon('chevron-down', 16)}</button>
+  return `<button type="button" class="tool by-category" data-act="more" aria-pressed="${!!f.category}">${f.category ? `<span>${dir(f.category)}</span>` : `<span class="expanded">${t('specialties')}</span><span class="compact">${t('compactSpecialty')}</span>`}${icon('chevron-down', 16)}</button>
     <label class="tool select-tool ${value ? 'chosen' : ''}">${select(talent ? 'boardIdentity' : 'boardCurrency', values, value, `aria-label="${t(talent ? 'identity' : 'currency')}"`)}
-      <span>${esc(value ? (talent ? label(data.identities, value) : value) : values[''])}</span>${icon('chevron-down', 16)}</label>
+      ${value || talent ? `<span>${esc(value ? (talent ? label(data.identities, value) : value) : values[''])}</span>` : `<span class="expanded">${t('filterMoney')}</span><span class="compact">${t('currency')}</span>`}${icon('chevron-down', 16)}</label>
     <button type="button" class="tool refine" aria-label="${t('filters')}" data-act="filters" aria-pressed="${!!active}">${icon('adjustments-horizontal', 18)} <span>${t('filters')}</span></button>
     <button type="button" class="tool saved" data-act="saved" aria-pressed="${f.saved}" aria-label="${t('saved')}" title="${t('saved')}">${icon(f.saved ? 'bookmark-filled' : 'bookmark', 18)}<span>${t('saved')}</span></button>
-    ${link('profile', t('show') + icon('arrow-up-right', 16), 'profile-cta text-link')}`
+    <div class="modes">${['list', 'card'].map((name, i) => `<button type="button" data-act="${name}" aria-label="${t(name + 'View')}" title="${t(name + 'View')}" aria-pressed="${cards === !!i}">${icon(i ? 'layout-grid' : 'list', 19)}</button>`).join('')}</div>`
 }
 
 export function filterDialog(more) {
@@ -296,7 +317,28 @@ function star(item) {
   const saved = favorites.has(savedKey(item))
   return `<button data-star="${item.id}" class="plain mark" aria-label="${t(saved ? 'unsave' : 'bookmark')}" aria-pressed="${saved}">${icon(saved ? 'bookmark-filled' : 'bookmark', 21)}</button>`
 }
-function matches(p) {
+function rail() {
+  // Facet counts ignore only the selected specialty and keep every other filter.
+  const counts = new Map()
+  const pool = list.filter((p) => matches(p, true))
+  for (const p of pool)
+    for (const key of new Set(talent ? p.directions : [p.category]))
+      counts.set(key, (counts.get(key) || 0) + 1)
+  const topics = categories()
+  const first = topics.slice(0, 12)
+  if (f.category && !first.includes(f.category)) first.push(f.category)
+  return (
+    ['', ...first]
+      .map(
+        (key) => `<button type="button" data-category="${esc(key)}" aria-pressed="${f.category === key}">
+    ${icon(key ? icons.get(key) || 'sparkles' : 'layout-grid', 19)}
+    <span>${key ? dir(key) : t(talent ? 'everyone' : 'all')}</span>
+    <b>${key ? counts.get(key) || 0 : pool.length}</b></button>`,
+      )
+      .join('') + (first.length < topics.length ? button('more', t('more'), 'text-link', 'dots') : '')
+  )
+}
+function matches(p, ignoreCategory = false) {
   if (f.saved && !favorites.has(savedKey(p))) return false
   if (talent) {
     if (
@@ -313,7 +355,7 @@ function matches(p) {
   )
     return false
   const directions = talent ? p.directions : [p.category]
-  if (f.category && !directions.includes(f.category)) return false
+  if (!ignoreCategory && f.category && !directions.includes(f.category)) return false
   const values = talent
     ? [
         p.name,
@@ -332,7 +374,7 @@ function matches(p) {
 }
 
 function filtered() {
-  const rows = list.filter(matches)
+  const rows = list.filter((p) => matches(p))
   if (budgets(f.sort)) rows.sort((a, b) => (a.budget - b.budget) * (f.sort === 'lowest' ? 1 : -1))
   if (['shortest', 'longest'].includes(f.sort)) {
     const today = dateIn(0)
@@ -350,6 +392,7 @@ function projectRow(p, maxDays, today) {
       </div>
     </div>
     <div class="specialty">${dir(p.category)}</div>
+    ${cards ? `<p class="excerpt">${esc(p.description)}</p>` : ''}
     <div class="timeline">
       <div class="duration-graph" aria-hidden="true">
         <svg viewBox="0 0 58 6"><rect width="58" height="6" rx="3"/><rect class="duration-value" width="${Math.max(1, (58 * n) / maxDays)}" height="6" rx="3"/></svg>
@@ -372,6 +415,7 @@ function talentRow(p) {
       </div>
     </div>
     <div class="specialty"><strong>${p.directions.slice(0, 2).map(dir).join(' · ')}</strong><small>${skills}</small></div>
+    ${cards ? `<p class="excerpt">${esc(p.bio)}</p>` : ''}
     <div class="working">${esc(p.languages.join(' · ')) || '–'}</div>
     <span class="availability ${p.available ? 'ready' : ''}">${t(p.available ? 'activeTalent' : 'busy')}</span>
     <div class="row-end">${star(p)}${icon('chevron-right', 18)}</div>
@@ -396,7 +440,7 @@ function directory(rows) {
   const header = talent
     ? `<span>${t('profileTitle')}</span><span>${t('directions')}</span><span>${t('spoken')}</span><span>${t('status')}</span>`
     : `<span>${t('task')}</span><span>${t('category')}</span><div title="${t('lengthInfo')}">${sortButton('durationCol', 'shortest', 'longest')}</div>${sortButton('budget', 'lowest', 'highest')}`
-  return `<div class="directory ${talent ? 'talent-view' : 'project-view'}">
+  return `<div class="directory ${cards ? 'cards' : ''} ${talent ? 'talent-view' : 'project-view'}">
       <div class="columns">${header}</div>
       ${rows
         .slice(0, f.count)
@@ -406,6 +450,7 @@ function directory(rows) {
 }
 
 export function updateBoard(patch) {
+  const slot = [...document.querySelectorAll('.directions button')].indexOf(document.activeElement)
   const focused = document.activeElement.dataset.act
   const selection = document.activeElement.name
   const previous = Array.from(document.querySelectorAll('.metric b'), (el) => el.dataset.count)
@@ -420,6 +465,8 @@ export function updateBoard(patch) {
   if (oldCurrency !== $('.metric:nth-child(2) .unit')?.textContent) previous[1] = 0
   animateStats(previous)
   $('#toolbar').innerHTML = toolbar()
+  $('.directions').innerHTML = rail()
+  if (slot >= 0) $('.directions').children[slot]?.focus({ preventScroll: true })
   const oldCount = document.querySelectorAll('.directory article').length
   $('#results').innerHTML = directory(rows)
   if (!motion.matches && !Object.hasOwn(patch || {}, 'q')) {
@@ -437,7 +484,7 @@ export function updateBoard(patch) {
   }
   if (['boardCurrency', 'boardIdentity'].includes(selection))
     $('#toolbar select')?.focus({ preventScroll: true })
-  if (focused && ['saved', 'lowest', 'shortest'].includes(focused))
+  if (focused && ['saved', 'lowest', 'shortest', 'list', 'card'].includes(focused))
     $(`[data-act="${focused}"]`)?.focus({ preventScroll: true })
 }
 export function handleBoard(action, el) {
@@ -460,6 +507,11 @@ export function handleBoard(action, el) {
     }
   }
   if (action === 'filters' || action === 'more') filterDialog(action === 'more')
+  if (action === 'list' || action === 'card') {
+    cards = action === 'card'
+    write('view', cards ? 'cards' : 'list')
+    updateBoard({ count: f.count })
+  }
   if (action === 'saved') updateBoard({ saved: !f.saved })
   if (action === 'allStatuses') updateBoard({ ...initial(), samples: false, onlyOpen: false })
   if (action === 'examples') {

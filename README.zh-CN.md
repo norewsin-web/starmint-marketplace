@@ -31,6 +31,8 @@ npm start
 
 标有**示例**的 9 个项目和 6 份人才档案仅供浏览，不代表真实账号或交易。点击标题旁的菜单即可切换**示例数据**和**真实发布**。大厅中有真实记录时默认显示真实发布，示例不计入真实统计。
 
+列表视图便于对比项目，卡片视图可以预览需求摘要或人才简介。左侧各 AI 方向的数量会随其他筛选条件更新。窄屏设备可从结果上方的菜单选择方向。
+
 统计随筛选结果更新，覆盖所有匹配记录。工期按发布日期到交付期限的自然日计算（北京时间），条形长度与当前结果中的最长工期对比。预算中位数只取出现次数最多的币种，并列时优先美元。也可指定单一币种查看。地球连线是装饰动画，可暂停，并支持系统的减少动态效果设置。
 
 1. 用普通窗口和隐私窗口分别打开本地站点。使用不同的测试邮箱和独立密码注册两个账号，分别选择**我要找人**和**我要接单**。登录后再开始录屏。
@@ -45,7 +47,7 @@ npm start
 
 ## 隐私与限制
 
-- 项目详情和已公开的人才档案对所有人可见。注册邮箱不公开。收藏和语言偏好保存在浏览器中。
+- 项目详情和已公开的人才档案对所有人可见。注册邮箱不公开。收藏、语言、动画和视图偏好保存在浏览器中。
 - 需求方可查看自己项目的全部报价，接单方只能查看自己的报价。站内交付记录和修改意见仅对需求方及被选中的接单方可见。外部文件的访问权限需另行设置。
 - 每个账号对同一项目只能报价一次，不能给自己的项目报价。选定方案后停止征集。选人及最终验收均不可撤销。
 - 密码使用加盐 scrypt 哈希。平台使用 HttpOnly 会话 Cookie、同源 JSON 写入校验和按 IP 限速。当前没有邮箱验证、密码找回或身份核验功能。
@@ -55,6 +57,7 @@ npm start
 
 原创应用代码采用 [MIT 许可证](LICENSE)。
 
-- 星芒标识和界面图标来自 Tabler Icons 3.62，采用 [MIT 许可证](licenses/Tabler-Icons.txt)。
+- 界面图标来自 Tabler Icons 3.62，采用 [MIT 许可证](licenses/Tabler-Icons.txt)。
 - Geist 拉丁可变字体采用 [SIL 开放字体许可证 1.1](licenses/Geist.txt)。
+- [玻璃边缘折射](public/glass.js)改编自 Jared Bixler 的 [Liquid Glass](https://github.com/jbbixler/liquid-glass/blob/c32a649024b1de44952c024ab14776a19a8abd9f/src/liquid-glass.js)，遵循 [MIT 许可证](licenses/Liquid-Glass.txt)。Chromium 使用 SVG 位移滤镜，其他浏览器使用 CSS 磨砂效果。
 - 点阵地球采用 [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 的陆地轮廓，通过 [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 的 1:5000 万地形数据采样。详见[许可](licenses/World-Atlas.txt)。

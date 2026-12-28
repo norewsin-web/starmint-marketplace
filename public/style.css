@@ -6,16 +6,16 @@
   font-display: swap;
 }
 :root {
-  --ink: #141a1c;
-  --body: #465058;
-  --muted: #606b72;
-  --line: #e3e8eb;
-  --accent: #00795c;
-  --hover: #00654e;
-  --soft: #e3f7ee;
-  --surface: #f8fafb;
-  --radius: 14px;
-  --control: 9px;
+  --ink: #111c41;
+  --body: #38496c;
+  --muted: #566889;
+  --line: #dce3f5;
+  --accent: #355af5;
+  --hover: #2944ce;
+  --soft: #e9efff;
+  --surface: #f3f6ff;
+  --radius: 22px;
+  --control: 13px;
   font:
     15px/1.55 Geist,
     -apple-system,
@@ -124,7 +124,7 @@ button:active,
   transform: scale(0.98);
 }
 :focus-visible {
-  outline: 3px solid #009974;
+  outline: 3px solid #5472ff;
   outline-offset: 3px;
 }
 .icon {
@@ -138,7 +138,7 @@ button:active,
   stroke-linejoin: round;
 }
 .wrap {
-  width: min(1200px, 91%);
+  width: min(1280px, 91.5%);
   margin: 0 auto;
 }
 .primary,
@@ -169,7 +169,12 @@ button:active,
 }
 .primary,
 .secondary {
-  background: var(--accent);
+  background: linear-gradient(123deg, #136bff, #414fff 55%, #7146ee);
+  border: 1px solid #4165f5;
+  box-shadow:
+    inset 0 1px 1px #fff6,
+    inset 0 -2px 4px #2e1f9538,
+    0 4px 12px #425bf52b;
   color: white;
   border-radius: var(--control);
   padding: 0 20px;
@@ -177,12 +182,15 @@ button:active,
   line-height: 1.35;
 }
 .primary:hover {
-  background: var(--hover);
-  box-shadow: 0 3px 10px #002e1a1a;
+  filter: saturate(1.25) brightness(1.05);
+  box-shadow:
+    inset 0 1px 1px #fff7,
+    0 6px 18px #3e52ec44;
 }
 .secondary {
   color: var(--ink);
-  border: 1px solid #d6dfdc;
+  box-shadow: 0 2px 5px #1732970a;
+  border: 1px solid #d4dcf2;
   background: white;
 }
 .plain {
@@ -206,10 +214,12 @@ nav a:hover,
   text-underline-offset: 3px;
 }
 header {
-  background: white;
-  border-bottom: 1px solid var(--line);
-  position: relative;
-  z-index: 2;
+  position: sticky;
+  top: 10px;
+  z-index: 4;
+  padding-top: 6px;
+  margin-top: 10px;
+  pointer-events: none;
 }
 .header,
 .brand,
@@ -228,11 +238,14 @@ nav,
   align-items: center;
 }
 .header {
-  min-height: 72px;
-  gap: clamp(30px, 4.5vw, 78px);
+  min-height: 70px;
+  padding: 11px 15px 11px 24px;
+  gap: clamp(24px, 4.5vw, 75px);
+  pointer-events: auto;
+  border-radius: 29px;
 }
 .brand {
-  color: #0c2220;
+  color: #101d48;
   font-size: 26px;
   letter-spacing: -1.5px;
   font-weight: 700;
@@ -240,17 +253,18 @@ nav,
   line-height: 1;
 }
 .brand img {
-  transform: rotate(12deg);
-  margin-left: -3px;
 }
 nav {
   align-self: stretch;
-  gap: clamp(20px, 2.5vw, 40px);
+  gap: 4px;
 }
 nav a {
   display: flex;
-  align-self: stretch;
   align-items: center;
+  gap: 8px;
+  padding: 0 clamp(12px, 1.25vw, 21px);
+  height: 42px;
+  border-radius: 18px;
   position: relative;
   color: var(--body);
   font-size: 14px;
@@ -258,17 +272,19 @@ nav a {
   white-space: nowrap;
 }
 nav a.active {
-  color: var(--accent);
+  isolation: isolate;
+  color: var(--hover);
 }
-nav a.active:after {
-  content: '';
+.nav-lens {
   position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--accent);
-  border-radius: 2px 2px 0 0;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #ffffffcc;
+  box-shadow:
+    inset 0 1px 1px white,
+    inset 0 -1px 2px #bbcaf65e,
+    0 3px 9px #3a5aaf18;
 }
 .account {
   margin-left: auto;
@@ -321,7 +337,7 @@ nav a.active:after {
 
 input::placeholder,
 textarea::placeholder {
-  color: #687874;
+  color: #69789a;
   opacity: 1;
 }
 
@@ -338,7 +354,7 @@ dialog {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 2px 3px #052f2504;
+  box-shadow: 0 2px 3px #2739890b;
 }
 .card-top {
   gap: 13px;
@@ -349,12 +365,12 @@ dialog {
   height: 46px;
   border-radius: 13px;
   flex: none;
-  background: #edf2f1;
+  background: #edf0ff;
   color: var(--ink);
 }
 .agents {
-  background: #d7f7eb;
-  color: #007457;
+  background: #e4edff;
+  color: #3159e1;
 }
 .creative {
   background: #f0e9ff;
@@ -393,10 +409,10 @@ dialog {
   font-size: 12px;
   font-weight: 580;
   line-height: 1.4;
-  background: #f0f4f3;
+  background: #edf1fa;
   border-radius: 6px;
   padding: 4px 9px;
-  color: #51615d;
+  color: #515f81;
   width: fit-content;
 }
 .state.open,
@@ -459,7 +475,7 @@ dialog {
   margin: 24px auto 0;
 }
 .loader {
-  border: 3px solid #c6e2dc;
+  border: 3px solid #c6d6ff;
   border-top-color: var(--accent);
   border-radius: 50%;
   margin: 14vh auto;
@@ -576,8 +592,8 @@ aside .secondary {
 }
 .notice {
   padding: 14px;
-  background: #edf8f3;
-  color: #1a5545;
+  background: #ecf2ff;
+  color: #27478f;
   border-radius: var(--control);
   font-size: 14px;
 }
@@ -668,12 +684,12 @@ dialog {
   width: min(460px, 93vw);
   max-height: 90dvh;
   color: var(--ink);
-  box-shadow: 0 20px 70px #04221a33;
+  box-shadow: 0 20px 70px #1d32642b;
   border: 0;
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: #0d251f73;
+  background: #17235e66;
   backdrop-filter: blur(4px);
 }
 body:has(dialog[open]) {
@@ -718,7 +734,7 @@ dialog .switch {
 .fields select {
   text-overflow: ellipsis;
 }
-\n.field,
+.field,
 fieldset {
   display: grid;
   gap: 8px;
@@ -746,7 +762,7 @@ legend small {
   font-weight: 450;
   font-size: 15px;
   background: white;
-  border: 1px solid #cddad6;
+  border: 1px solid #d3dbf1;
   border-radius: 10px;
   padding: 11px 13px;
   width: 100%;
@@ -757,7 +773,7 @@ legend small {
 .fields :is(input, textarea, select):focus {
   outline: 0;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px #00795c1a;
+  box-shadow: 0 0 0 3px #355af51a;
 }
 .fields label + input {
   margin-top: 10px;
@@ -837,7 +853,7 @@ legend small {
 .choices span:hover,
 .roles span:hover,
 .roles button:hover {
-  border-color: #79ae9e;
+  border-color: #879ded;
 }
 .choices input:checked + span,
 .roles input:checked + span,
@@ -871,7 +887,7 @@ legend small {
   max-width: 90vw;
   border-radius: 10px;
   font-size: 14px;
-  box-shadow: 0 6px 24px #03291b22;
+  box-shadow: 0 6px 24px #10268533;
 }
 
 @media (max-width: 1120px) {
@@ -881,8 +897,7 @@ legend small {
   .header {
     gap: 28px;
   }
-  .account,
-  nav {
+  .account {
     gap: 17px;
   }
 }
@@ -893,8 +908,7 @@ legend small {
   .brand {
     font-size: 23px;
   }
-  .account,
-  nav {
+  .account {
     gap: 12px;
   }
   .account .primary {

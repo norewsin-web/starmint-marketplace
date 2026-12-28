@@ -31,6 +31,8 @@ Switch languages from the menu or add `?lang=zh-CN` for [Simplified Chinese](htt
 
 Nine briefs and six profiles marked **Example** are read-only illustrations. They represent no real accounts or transactions. The source menu next to the heading switches between **Sample data** and **Marketplace**. Each directory defaults to published entries when present. Samples are never included in marketplace totals.
 
+Switch between the list to compare offers at a glance and cards to preview briefs or bios. The sidebar shows how many results match each specialty with your other filters applied. On smaller screens, use the specialty menu above the results.
+
 The figures describe the filtered results, including rows beyond the current page. Duration is the time from posting to deadline in calendar days (UTC+8). Bars compare durations to the longest match. The budget median uses only the most common currency in the results, preferring USD on a tie. Select a currency to narrow the comparison. The globe can be paused and respects reduced motion. Its routes are illustrative.
 
 1. Open the local site in a normal window and a private window. Register two accounts with different test emails and unique passwords. Choose **Hire talent** in one and **Offer my skills** in the other. Start recording after sign-in.
@@ -45,7 +47,7 @@ Refresh when switching windows. Project ownership and selection determine permis
 
 ## Privacy and limits
 
-- Project details and published profiles are public. Account emails stay private. Bookmarks and language preferences stay in the browser.
+- Project details and published profiles are public. Account emails stay private. Bookmarks, language, motion and view preferences stay in the browser.
 - Owners see all proposals. Bidders see only their own. Only the owner and selected bidder can view submissions and feedback in the app. Configure external file permissions separately.
 - Each account can bid once per project and cannot bid on its own projects. Selection closes bidding. Selection and final acceptance are irreversible.
 - StarMint uses salted scrypt hashes, HTTP-only session cookies, same-origin JSON writes and per-IP rate limits. It lacks email verification, password recovery and identity checks.
@@ -55,6 +57,7 @@ Refresh when switching windows. Project ownership and selection determine permis
 
 The original application code uses the [MIT License](LICENSE).
 
-- Tabler Icons 3.62 supplies the sparkle brand mark and interface icons under the [MIT License](licenses/Tabler-Icons.txt).
+- Tabler Icons 3.62 supplies the interface icons under the [MIT License](licenses/Tabler-Icons.txt).
+- The lens in [glass.js](public/glass.js) adapts the edge profile from [Jared Bixler’s Liquid Glass](https://github.com/jbbixler/liquid-glass/blob/c32a649024b1de44952c024ab14776a19a8abd9f/src/liquid-glass.js), under the [MIT License](licenses/Liquid-Glass.txt). Chromium uses SVG displacement, with CSS frosted surfaces as the fallback.
 - The Geist Latin variable font uses the [SIL Open Font License 1.1](licenses/Geist.txt).
 - The dot globe uses [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) land shapes sampled from [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 at 1:50m resolution. See the [license](licenses/World-Atlas.txt).

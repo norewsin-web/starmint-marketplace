@@ -73,7 +73,9 @@ export function mountGlobe(canvas) {
     cx,
     cy,
     fill,
-    dots
+    dots,
+    rim,
+    ring
   let aim = 0,
     offset = 0
   function measure() {
@@ -84,20 +86,53 @@ export function mountGlobe(canvas) {
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-    radius = Math.min(height * 0.89, width * 0.427)
-    cx = width * 0.51
-    cy = height * 0.13 + radius
-    fill = ctx.createRadialGradient(cx - radius * 0.25, cy - radius * 0.42, 0, cx, cy, radius)
-    fill.addColorStop(0, '#ffffff')
-    fill.addColorStop(0.64, '#f4fffb')
-    fill.addColorStop(0.95, '#ddf9f0')
-    fill.addColorStop(1, '#c7f4e7')
-    dots = ctx.createLinearGradient(cx - radius, 0, cx + radius, 0)
-    dots.addColorStop(0, '#6ad8bd')
-    dots.addColorStop(0.38, '#0da98b')
-    dots.addColorStop(0.7, '#25b398')
-    dots.addColorStop(1, '#89e9ce')
+    radius = Math.min(height * 0.568, width * 0.301)
+    cx = width * 0.52
+    cy = height * 0.091 + radius
+    fill = ctx.createRadialGradient(cx - radius * 0.5, cy - radius * 0.78, 0, cx, cy, radius * 1.05)
+    ;['#effdff', '#9bdeff', '#558cff', '#4261f6', '#6349db', '#b2a0ff'].forEach((c, i) =>
+      fill.addColorStop([0, 0.21, 0.44, 0.67, 0.88, 1][i], c),
+    )
+    dots = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius * 0.34)
+    dots.addColorStop(0, '#4179ef')
+    dots.addColorStop(0.27, '#e8ffff')
+    dots.addColorStop(0.53, '#fff')
+    dots.addColorStop(1, '#e9e4ff')
+    rim = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius)
+    rim.addColorStop(0, '#4cc4ff00')
+    rim.addColorStop(0.75, '#68c1ff00')
+    rim.addColorStop(0.93, '#b3e5ff42')
+    rim.addColorStop(0.969, '#cee9ff87')
+    rim.addColorStop(0.994, '#ffffffed')
+    rim.addColorStop(1, '#ffffff55')
+    ring = ctx.createLinearGradient(cx - radius * 1.6, 0, cx + radius * 1.6, 0)
+    ;['#f7fcff33', '#ffffff', '#cde5ff', '#ffffff', '#ffeaff44'].forEach((c, i) =>
+      ring.addColorStop(i / 4, c),
+    )
     draw()
+  }
+  function orbit(front) {
+    const start = front ? 0 : Math.PI
+    const cr = radius * 1.62,
+      sr = radius * 0.38
+    ctx.save()
+    ctx.translate(cx, cy - radius * 0.1)
+    ctx.rotate(-0.295)
+    ctx.beginPath()
+    ctx.ellipse(0, 0, cr, sr, 0, start, start + Math.PI)
+    ctx.lineWidth = front ? 1.65 : 1
+    ctx.strokeStyle = ring
+    ctx.stroke()
+    const pos = time * 0.34 + 2.68
+    if (Math.sin(pos) > 0 === front) {
+      ctx.beginPath()
+      ctx.arc(Math.cos(pos) * cr, Math.sin(pos) * sr, Math.max(radius * 0.019, 2), 0, 2 * Math.PI)
+      ctx.fillStyle = 'white'
+      ctx.shadowBlur = 7
+      ctx.shadowColor = '#efecff'
+      ctx.fill()
+    }
+    ctx.restore()
   }
   function draw() {
     if (!radius) return
@@ -112,6 +147,7 @@ export function mountGlobe(canvas) {
       return [cx + radius * (x * cos - z * sin), cy - radius * (y * a - forward * b), forward * a + y * b]
     }
     ctx.clearRect(0, 0, width, height)
+    orbit(false)
     ctx.save()
     ctx.beginPath()
     ctx.arc(cx, cy, radius, 0, Math.PI * 2)
@@ -128,9 +164,9 @@ export function mountGlobe(canvas) {
       }
     }
     ctx.lineWidth = 0.65
-    ctx.strokeStyle = 'rgba(32,166,135,.15)'
+    ctx.strokeStyle = 'rgba(213,242,255,.27)'
     ctx.stroke()
-    const size = Math.max(0.75, radius * 0.0065)
+    const size = Math.max(0.75, radius * 0.0078)
     ctx.beginPath()
     for (const point of points) {
       const [x, y, z] = project(point)
@@ -141,6 +177,8 @@ export function mountGlobe(canvas) {
     }
     ctx.fillStyle = dots
     ctx.fill()
+    ctx.fillStyle = rim
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
     ctx.restore()
     const positions = nodes.map(project)
     const unit = Math.max(0.65, radius / 208)
@@ -157,10 +195,10 @@ export function mountGlobe(canvas) {
       ctx.moveTo(x, y)
       ctx.quadraticCurveTo(mx, my, X, Y)
       ctx.lineWidth = unit * 3
-      ctx.strokeStyle = 'rgba(255,255,255,.82)'
+      ctx.strokeStyle = 'rgba(61,72,216,.42)'
       ctx.stroke()
       ctx.lineWidth = unit * 1.25
-      ctx.strokeStyle = 'rgba(0,145,107,.7)'
+      ctx.strokeStyle = 'rgba(255,255,255,.92)'
       ctx.stroke()
       const u = (time * 0.21 + i * 0.321 + j * 0.047) % 1,
         v = 1 - u
@@ -171,14 +209,14 @@ export function mountGlobe(canvas) {
       ctx.lineWidth = unit * 1.25
       ctx.strokeStyle = '#fff'
       ctx.stroke()
-      ctx.fillStyle = '#00956c'
+      ctx.fillStyle = '#fff'
       ctx.fill()
     }
     for (const [index, [x, y, z]] of positions.entries()) {
       if (z <= 0 || y > height + 16) continue
       ctx.globalAlpha = Math.min(1, z * 5)
       const phase = (time * 0.5 + index * 0.17) % 1
-      ctx.fillStyle = 'rgba(0,160,119,.16)'
+      ctx.fillStyle = 'rgba(235,251,255,.25)'
       ctx.beginPath()
       ctx.arc(x, y, (7 + phase * 5) * unit, 0, Math.PI * 2)
       ctx.fill()
@@ -186,11 +224,12 @@ export function mountGlobe(canvas) {
       ctx.arc(x, y, 4 * unit, 0, Math.PI * 2)
       ctx.strokeStyle = '#fff'
       ctx.lineWidth = unit * 1.8
-      ctx.fillStyle = '#008066'
+      ctx.fillStyle = '#4735db'
       ctx.fill()
       ctx.stroke()
     }
     ctx.globalAlpha = 1
+    orbit(true)
   }
   function animate(now) {
     frame = requestAnimationFrame(animate)
@@ -204,6 +243,7 @@ export function mountGlobe(canvas) {
     cancelAnimationFrame(frame)
     if (visible && !paused && !document.hidden) frame = requestAnimationFrame(animate)
     const text = t(paused ? 'playMotion' : 'pauseMotion')
+    canvas.parentElement.classList.toggle('paused', paused)
     toggle.innerHTML = icon(paused ? 'player-play' : 'player-pause', 15)
     toggle.setAttribute('aria-label', text)
     toggle.title = text

@@ -1,3 +1,4 @@
+import { mountGlass } from './glass.js'
 import { locales } from './i18n.js'
 import {
   $,
@@ -53,17 +54,38 @@ sessions?.addEventListener('message', () => {
   refresh()
 })
 
+// Reflect the pointer on the glass surface, beneath the labels.
+const shine = matchMedia(
+  '(hover:hover) and (prefers-reduced-motion:no-preference) and (prefers-reduced-transparency:no-preference)',
+)
+document.addEventListener(
+  'pointermove',
+  (event) => {
+    if (!shine.matches || event.pointerType !== 'mouse') return
+    const target = event.target.closest('.header, .metrics')
+    if (!target) return
+    const { left, top } = target.getBoundingClientRect()
+    target.style.setProperty('--glow-x', event.clientX - left + 'px')
+    target.style.setProperty('--glow-y', event.clientY - top + 'px')
+  },
+  { passive: true },
+)
+
+let removeGlass
 function chrome() {
+  removeGlass?.()
+  const lastActive = $('nav .active')?.getBoundingClientRect()
   const nav = ['projects', 'talents', 'workspace']
     .map((k) =>
       link(
         k,
         t(k),
         [k, k.slice(0, -1)].includes(page) || (k === 'workspace' && privatePage()) ? 'active' : '',
+        { projects: 'briefcase-2', talents: 'users', workspace: 'layout-dashboard' }[k],
       ),
     )
     .join('')
-  $('header').innerHTML = `<div class="wrap header">
+  $('header').innerHTML = `<div class="wrap header" data-glass>
     <a href="#/projects" class="brand"><img src="/star.svg" alt="" width="36" height="36">StarMint</a>
     <nav>${nav}</nav>
     <div class="account">
@@ -72,6 +94,27 @@ function chrome() {
       ${user ? link('workspace', esc(Array.from(user.name)[0]), 'user-icon') : button('login', t('login'), 'plain')}
       ${link('post', t('post'), 'primary', 'plus')}
     </div></div>`
+  removeGlass = mountGlass($('header'))
+  const active = $('nav .active')
+  if (active) {
+    active.setAttribute('aria-current', 'page')
+    const lens = document.createElement('span')
+    lens.className = 'nav-lens'
+    active.prepend(lens)
+    const rect = active.getBoundingClientRect()
+    if (lastActive && lastActive.x !== rect.x && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const delta = lastActive.x - rect.x + (lastActive.width - rect.width) / 2
+      lens.animate(
+        [
+          { transform: `translateX(${delta}px) scaleX(${lastActive.width / rect.width})` },
+          { transform: `translateX(${delta * 0.4}px) scale(1.18, .91)`, offset: 0.34 },
+          { transform: 'scale(.98, 1.02)', offset: 0.72 },
+          { transform: 'none' },
+        ],
+        { duration: 360, easing: 'cubic-bezier(.25,.72,.28,1)' },
+      )
+    }
+  }
   $('footer').innerHTML = `<div class="wrap foot"><strong>StarMint</strong><span>${t('free')}</span>
     <a href="https://github.com/norewsin-web/starmint-marketplace" target="_blank" rel="noopener noreferrer">${icon('brand-github', 18)} GitHub</a></div>`
 }
@@ -95,6 +138,7 @@ async function render({ restore = false } = {}) {
   dialog.close()
   ;[page = home, id] = location.hash.replace(/^#\/?/, '').split('/')
   if (!page) page = home
+  document.body.classList.toggle('browsing', boardPage())
   if (page === 'post' && !/^s[1-9]$/.test(id)) id = undefined
   chrome()
   const titleKey = {
