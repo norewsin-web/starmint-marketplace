@@ -25,7 +25,7 @@ TRUST_PROXY=1
 ```
 
 2. Run `docker compose -p starmint up --build --wait` again. Verify the loopback health check. The origin must exactly match the public URL, including any nonstandard port, with no path. An HTTPS origin enables Secure cookies. Direct Node deployments use `HOST`, `PORT` and `DB_PATH` instead of the Compose port mapping and volume.
-3. For a fork, replace the canonical sharing URLs in `public/index.html` and the GitHub footer link in `public/app.js` before building. Back up your current proxy configuration outside all enabled configuration directories. Add a dedicated virtual host like this one. Adjust the certificate paths to match your provider.
+3. The server uses `APP_ORIGIN` for share links and preview images. The `?lang=en`, `?lang=zh-CN`, `?lang=ja` and `?lang=ko` links carry localized metadata. For a fork, update the GitHub links in `public/app.js` and `public/home.js` before building. Back up your current proxy configuration outside all enabled configuration directories. Add a dedicated virtual host like this one. Adjust the certificate paths to match your provider.
 
 ```nginx
 server {

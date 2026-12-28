@@ -4,7 +4,9 @@
 
 StarMint is an open-source marketplace for AI projects and talent worldwide. Companies, teams and individuals can **post projects for free**, invite people and compare proposals. Developers, creators, students and studios can showcase their skills and portfolios, quote a price and delivery time, and submit work for review.
 
-![StarMint’s English project directory with example briefs and budgets](public/preview.jpg)
+![StarMint home with paths to hire talent and find work](public/home-en.jpg)
+
+Choose **Hire talent** to [browse profiles](https://sc-starmint.ai/?lang=en#/talents) or **Find work** to [explore briefs](https://sc-starmint.ai/?lang=en#/projects). Neither choice requires an account or locks you into a role. The nine project ideas on the homepage open labeled sample briefs that double as templates.
 
 - **Find work** across AI agents, media production, web and app development, automation, customer support, model deployment, analytics, e-commerce and training. Use a project template or write your own brief.
 - **Find talent** by background, skills, AI specialties, working languages and availability. Choose whether to list your own profile publicly.
@@ -29,7 +31,9 @@ Switch languages from the menu or add `?lang=zh-CN` for [Simplified Chinese](htt
 
 ## Record a local walkthrough
 
-Nine briefs and six profiles marked **Example** are read-only illustrations. They represent no real accounts or transactions. The source menu next to the heading switches between **Sample data** and **Marketplace**. Each directory defaults to published entries when present. Samples are never included in marketplace totals.
+![Project directory with example briefs and budgets](public/preview.jpg)
+
+Nine briefs and six profiles marked **Example** are read-only illustrations. They represent no real accounts or transactions. In each directory the source menu next to the heading switches between **Sample data** and **Marketplace**. Each directory defaults to published entries when present. Samples are never included in marketplace totals.
 
 Switch between the list to compare offers at a glance and cards to preview briefs or bios. The sidebar shows how many results match each specialty with your other filters applied. On smaller screens, use the specialty menu above the results.
 

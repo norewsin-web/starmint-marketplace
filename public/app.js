@@ -1,3 +1,4 @@
+import { landing, mountLanding } from './home.js'
 import { mountGlass } from './glass.js'
 import { locales } from './i18n.js'
 import {
@@ -34,13 +35,13 @@ let user,
   current,
   intent,
   sequence = 0
-const home = 'projects'
-const boardPage = () => page === home || page === 'talents'
+const home = 'home'
+const boardPage = () => page === 'projects' || page === 'talents'
 const privatePage = () => ['profile', 'workspace', 'post'].includes(page)
 const main = $('main')
 const dialog = $('dialog')
 let draft
-let unmountBoard
+let unmountView
 const api = (path, body) => request(path, body, user?.id)
 const sessions = typeof BroadcastChannel === 'function' ? new BroadcastChannel('starmint-session') : null
 sessions?.addEventListener('message', () => {
@@ -75,18 +76,23 @@ let removeGlass
 function chrome() {
   removeGlass?.()
   const lastActive = $('nav .active')?.getBoundingClientRect()
-  const nav = ['projects', 'talents', 'workspace']
+  const nav = [home, 'projects', 'talents', 'workspace']
     .map((k) =>
       link(
         k,
         t(k),
-        [k, k.slice(0, -1)].includes(page) || (k === 'workspace' && privatePage()) ? 'active' : '',
-        { projects: 'briefcase-2', talents: 'users', workspace: 'layout-dashboard' }[k],
+        page === k ||
+          (k === 'projects' && page === 'project') ||
+          (k === 'talents' && page === 'talent') ||
+          (k === 'workspace' && privatePage())
+          ? 'active'
+          : '',
+        { home: 'home-2', projects: 'briefcase-2', talents: 'users', workspace: 'layout-dashboard' }[k],
       ),
     )
     .join('')
   $('header').innerHTML = `<div class="wrap header" data-glass>
-    <a href="#/projects" class="brand"><img src="/star.svg" alt="" width="36" height="36">StarMint</a>
+    <a href="#/home" class="brand" aria-label="StarMint · ${t(home)}"><img src="/star.svg" alt="" width="36" height="36">StarMint</a>
     <nav>${nav}</nav>
     <div class="account">
       <label class="locale">${icon('world', 19)}<span>${{ en: 'EN', ja: 'JA', ko: 'KO', 'zh-CN': '简中' }[lang]}</span>
@@ -133,15 +139,17 @@ function errorView(message) {
 }
 async function render({ restore = false } = {}) {
   const seq = ++sequence
-  unmountBoard?.()
-  unmountBoard = undefined
+  unmountView?.()
+  unmountView = undefined
   dialog.close()
   ;[page = home, id] = location.hash.replace(/^#\/?/, '').split('/')
   if (!page) page = home
   document.body.classList.toggle('browsing', boardPage())
+  document.body.classList.toggle('front', page === home)
   if (page === 'post' && !/^s[1-9]$/.test(id)) id = undefined
   chrome()
   const titleKey = {
+    home: 'siteTitle',
     project: 'detail',
     talent: 'view',
     post: 'publish',
@@ -162,7 +170,8 @@ async function render({ restore = false } = {}) {
       showAuth(true)
       return
     }
-    if (boardPage()) {
+    if (page === home) content = landing()
+    else if (boardPage()) {
       const view = page
       const result = await api(view)
       if (seq !== sequence) return
@@ -187,7 +196,8 @@ async function render({ restore = false } = {}) {
     if (seq !== sequence) return
     if (content) {
       main.innerHTML = content
-      if (boardPage()) unmountBoard = mountBoard()
+      if (boardPage()) unmountView = mountBoard()
+      if (page === home) unmountView = mountLanding()
     } else errorView(t('missing'))
   } catch (e) {
     if (seq !== sequence) return
@@ -384,7 +394,8 @@ async function submit(kind, b) {
     if (next) {
       const el = $(`[data-act="${next}"]`, main)
       if (el) await action(el)
-    } else if (kind === 'signup' && boardPage()) go(user.role === 'client' ? 'post' : 'profile')
+    } else if (kind === 'signup' && (boardPage() || page === home))
+      go(user.role === 'client' ? 'post' : 'profile')
     return
   }
   if (kind === 'post') {
@@ -420,12 +431,12 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault()
   const form = e.target
   const submitButton = $('button[type=submit],button:not([type])', form)
-  if (submitButton.disabled) return
+  if (submitButton?.disabled) return
   const error = $('.error', form)
   if (error) error.textContent = ''
   try {
     const body = fieldsOf(form)
-    submitButton.disabled = true
+    if (submitButton) submitButton.disabled = true
     await submit(form.dataset.form, body)
   } catch (e) {
     if (e.status === 401 && !['login', 'signup'].includes(form.dataset.form)) {
@@ -447,7 +458,7 @@ document.addEventListener('submit', async (e) => {
       error.scrollIntoView({ block: 'nearest' })
     } else toast(e.message)
   } finally {
-    submitButton.disabled = false
+    if (submitButton) submitButton.disabled = false
   }
 })
 window.addEventListener('hashchange', () => render())

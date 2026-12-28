@@ -1,40 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>StarMint · Find AI projects and hire talent</title>
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="StarMint" />
-    <meta property="og:title" content="StarMint · Find AI projects and hire talent" />
-    <meta
-      property="og:description"
-      content="Post AI projects for free, discover talent and compare proposals. Explore the open-source marketplace."
-    />
-    <meta property="og:url" content="https://sc-starmint.ai/" />
-    <meta property="og:image" content="https://sc-starmint.ai/preview.jpg" />
-    <meta property="og:image:width" content="1525" />
-    <meta property="og:image:height" content="810" />
-    <meta
-      property="og:image:alt"
-      content="StarMint AI project board with example briefs, budgets and timelines"
-    />
+    <meta property="og:locale" content="{{locale}}" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:url" content="{{url}}" />
+    <meta property="og:image" content="{{image}}" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="672" />
+    <meta property="og:image:alt" content="{{title}}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="StarMint · Find AI projects and hire talent" />
-    <meta
-      name="twitter:description"
-      content="An open-source marketplace to post projects for free and showcase your AI skills."
-    />
-    <meta name="twitter:image" content="https://sc-starmint.ai/preview.jpg" />
-    <meta
-      name="description"
-      content="Find AI projects, showcase your skills and hire AI talent. Post a project for free on StarMint."
-    />
+    <meta name="twitter:title" content="{{title}}" />
+    <meta name="twitter:description" content="{{description}}" />
+    <meta name="twitter:image" content="{{image}}" />
+    <meta name="twitter:image:alt" content="{{title}}" />
     <link rel="icon" href="/star.svg" />
     <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/market.css" />
     <link rel="stylesheet" href="/inner.css" />
+    <link rel="stylesheet" href="/home.css" />
     <link rel="modulepreload" href="/board.js" />
     <meta name="theme-color" content="#e3eaff" />
     <link rel="modulepreload" href="/ui.js" />
@@ -47,6 +38,6 @@
     <footer></footer>
     <dialog aria-labelledby="dialog-title"></dialog>
     <div id="toast" role="status"></div>
-    <noscript>Please enable JavaScript to use StarMint.</noscript>
+    <noscript>{{description}}</noscript>
   </body>
 </html>

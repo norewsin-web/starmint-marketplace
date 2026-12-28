@@ -83,11 +83,11 @@ async function post(req, res, path, ip) {
 const server = createServer({ requestTimeout: 30_000, headersTimeout: 15_000 }, async (req, res) => {
   setHeaders(res);
   try {
-    const path = req.url.split('?', 1)[0];
+    const [path, query] = req.url.split('?', 2);
     const reading = req.method === 'GET' || req.method === 'HEAD';
     if (!path.startsWith('/api/')) {
       check(reading, 405, 'method');
-      return await serveFile(res, path);
+      return await serveFile(res, path, query, origin);
     }
     // Only enable behind a trusted proxy that overwrites X-Real-IP.
     const forwarded = req.headers['x-real-ip'];

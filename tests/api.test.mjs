@@ -102,6 +102,9 @@ async function fixture(t, appOrigin = '') {
   return {
     account,
     browser,
+    get origin() {
+      return origin;
+    },
     async restart({ expire, legacyCurrency } = {}) {
       await stop();
       if (expire || legacyCurrency) {
@@ -118,6 +121,35 @@ async function fixture(t, appOrigin = '') {
     },
   };
 }
+
+test('home metadata and share art follow the chosen language without using request text', async (t) => {
+  const publicHost = 'https://example.org';
+  const app = await fixture(t, publicHost);
+  for (const [code, term] of [
+    ['en', 'Hire AI talent'],
+    ['zh-CN', '找 AI 人才'],
+    ['ja', 'AI 人材'],
+    ['ko', 'AI 인재'],
+  ]) {
+    const response = await fetch(app.origin + '/?lang=' + code + '&utm_source=example');
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.equal(Number(response.headers.get('content-length')), Buffer.byteLength(html));
+    assert.ok(html.includes('<html lang="' + code + '">'));
+    assert.ok(html.includes('<title>StarMint · ' + term));
+    assert.ok(html.includes('content="' + publicHost + (code === 'en' ? '/' : '/?lang=' + code) + '"'));
+    assert.equal(html.split(publicHost + '/home-' + code + '.jpg').length, 3);
+    assert.ok(!html.includes('{{'));
+    assert.equal(
+      (await fetch(app.origin + '/home-' + code + '.jpg')).headers.get('content-type'),
+      'image/jpeg',
+    );
+  }
+  const standard = await (await fetch(app.origin + '/')).text();
+  for (const query of ['?lang=__proto__', '?lang=bogus', '?lang=%22hello%3C', 'index.html']) {
+    assert.equal(await (await fetch(app.origin + '/' + query)).text(), standard);
+  }
+});
 
 const brief = {
   title: '开发云端工具的中文引导页',
