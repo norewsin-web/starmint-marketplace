@@ -29,7 +29,9 @@ Switch languages from the menu or add `?lang=zh-CN` for [Simplified Chinese](htt
 
 ## Record a local walkthrough
 
-Nine briefs and six profiles marked **Example** are read-only illustrations. They represent no real accounts or transactions. Hide them by clearing **Include examples** in **Filters**.
+Nine briefs and six profiles marked **Example** are read-only illustrations. They represent no real accounts or transactions. The source menu next to the heading switches between **Sample data** and **Marketplace**. Each directory defaults to published entries when present. Samples are never included in marketplace totals.
+
+The figures describe the filtered results, including rows beyond the current page. Duration is the time from posting to deadline in calendar days (UTC+8). Bars compare durations to the longest match. The budget median uses only the most common currency in the results, preferring USD on a tie. Select a currency to narrow the comparison. The globe can be paused and respects reduced motion. Its routes are illustrative.
 
 1. Open the local site in a normal window and a private window. Register two accounts with different test emails and unique passwords. Choose **Hire talent** in one and **Offer my skills** in the other. Start recording after sign-in.
 2. As the client, open an example brief and choose **Use this template**. Customize the goals, acceptance criteria, currency and budget. Set a deadline of tomorrow or later (UTC+8) and publish.
@@ -54,5 +56,5 @@ Refresh when switching windows. Project ownership and selection determine permis
 The original application code uses the [MIT License](LICENSE).
 
 - Tabler Icons 3.62 supplies the sparkle brand mark and interface icons under the [MIT License](licenses/Tabler-Icons.txt).
-- The Plus Jakarta Sans Latin variable font uses the [SIL Open Font License 1.1](licenses/Plus-Jakarta-Sans.txt).
-- The hero illustration is AI-generated artwork.
+- The Geist Latin variable font uses the [SIL Open Font License 1.1](licenses/Geist.txt).
+- The dot globe uses [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) land shapes sampled from [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 at 1:50m resolution. See the [license](licenses/World-Atlas.txt).

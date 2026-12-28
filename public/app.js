@@ -14,7 +14,7 @@ import {
   select,
   toast,
 } from './ui.js'
-import { board, updateBoard, handleBoard } from './board.js'
+import { board, updateBoard, handleBoard, mountBoard, showPublished } from './board.js'
 import {
   auth,
   shell,
@@ -39,6 +39,7 @@ const privatePage = () => ['profile', 'workspace', 'post'].includes(page)
 const main = $('main')
 const dialog = $('dialog')
 let draft
+let unmountBoard
 const api = (path, body) => request(path, body, user?.id)
 const sessions = typeof BroadcastChannel === 'function' ? new BroadcastChannel('starmint-session') : null
 sessions?.addEventListener('message', () => {
@@ -89,6 +90,8 @@ function errorView(message) {
 }
 async function render({ restore = false } = {}) {
   const seq = ++sequence
+  unmountBoard?.()
+  unmountBoard = undefined
   dialog.close()
   ;[page = home, id] = location.hash.replace(/^#\/?/, '').split('/')
   if (!page) page = home
@@ -138,8 +141,10 @@ async function render({ restore = false } = {}) {
       }
     }
     if (seq !== sequence) return
-    if (content) main.innerHTML = content
-    else errorView(t('missing'))
+    if (content) {
+      main.innerHTML = content
+      if (boardPage()) unmountBoard = mountBoard()
+    } else errorView(t('missing'))
   } catch (e) {
     if (seq !== sequence) return
     if (e.status === 401) {
@@ -295,11 +300,15 @@ function fieldsOf(form) {
 async function submit(kind, b) {
   if (kind === 'search') {
     updateBoard({ q: b.q })
-    $('.board').scrollIntoView({ block: 'start' })
+    $('.board').scrollIntoView({ block: 'nearest' })
     return
   }
   if (kind === 'filters') {
-    if (page === 'projects' && !b.currency && (b.sort !== 'newest' || b.minimum || b.maximum))
+    if (
+      page === 'projects' &&
+      !b.currency &&
+      (['highest', 'lowest'].includes(b.sort) || b.minimum || b.maximum)
+    )
       throw new Error(t('currencyHint'))
     if (b.maximum && b.minimum && b.minimum > b.maximum) throw new Error(t('invalid') + ' · ' + t('maximum'))
     return updateBoard(b)
@@ -337,10 +346,12 @@ async function submit(kind, b) {
   if (kind === 'post') {
     delete b.template
     const { project } = await api('projects', b)
+    showPublished('projects')
     return go('project/' + project.id)
   }
   if (kind === 'profile') {
     const { profile } = await api('profile', b)
+    showPublished('talents')
     toast(t('profileSaved'))
     return go(profile.published ? 'talent/' + profile.id : 'workspace')
   }

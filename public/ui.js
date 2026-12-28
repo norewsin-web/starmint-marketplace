@@ -41,7 +41,7 @@ export function setLanguage(value) {
 }
 setLanguage(new URL(location.href).searchParams.get('lang') || read('lang'))
 
-const symbols = { USD: '$', CNY: '¥', EUR: '€', GBP: '£', JPY: '¥', KRW: '₩' }
+export const symbols = { USD: '$', CNY: '¥', EUR: '€', GBP: '£', JPY: '¥', KRW: '₩' }
 export const currencies = Object.fromEntries(Object.entries(symbols).map(([k, v]) => [k, k + ' (' + v + ')']))
 export const money = (n, currency) =>
   `<span class="money">${symbols[currency]}${Number(n).toLocaleString('en-US')} <small>${esc(currency)}</small></span>`
